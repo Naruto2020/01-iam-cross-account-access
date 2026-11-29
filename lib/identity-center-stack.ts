@@ -1,25 +1,25 @@
 import * as cdk from 'aws-cdk-lib/core';
 import { Construct } from 'constructs';
 import { aws_sso as sso } from 'aws-cdk-lib';
-
+import { AWS_ACCOUNTS, IDENTITY_CENTER, securityAudit_inlinePolicy_version} from './config/accounts';
 
 export class IdentityCenterStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
 
     const inlinePolicy =  {
-      Version: '2012-10-17',
+      Version: securityAudit_inlinePolicy_version,
       Statement: [
         {
           Effect: 'Allow',
           Action: 'sts:AssumeRole',
-          Resource: 'arn:aws:iam::494166748570:role/SecurityAuditRole',
+          Resource: `arn:aws:iam::${AWS_ACCOUNTS.WORKLOAD}:role/SecurityAuditRole`,
         },
       ],
     };
 
     const securityAuditAccess1 = new sso.CfnPermissionSet(this, 'SecurityAuditAccess1', {
-      instanceArn: 'arn:aws:sso:::instance/ssoins-68044ed9b460693f',
+      instanceArn: IDENTITY_CENTER.INSTANCE_ARN,
       name: 'SecurityAuditAccess1',
       description: 'Allows Security Admin to assume the SecurityAuditRole in the Workload account',
       inlinePolicy: inlinePolicy,
@@ -27,11 +27,11 @@ export class IdentityCenterStack extends cdk.Stack {
     });
 
     const securityAuditAccess1Assignment = new sso.CfnAssignment(this, 'SecurityAuditAccess1Assignment', {
-      instanceArn: 'arn:aws:sso:::instance/ssoins-68044ed9b460693f',
+      instanceArn: IDENTITY_CENTER.INSTANCE_ARN,
       permissionSetArn: securityAuditAccess1.attrPermissionSetArn,
-      principalId: '3225d414-80d1-703c-0a34-6ef48e50aeac',
+      principalId: IDENTITY_CENTER.principalId,
       principalType: 'USER',
-      targetId: '631749621147',
+      targetId: AWS_ACCOUNTS.SECURITY ,
       targetType: 'AWS_ACCOUNT',
     });  
   }

@@ -12,7 +12,7 @@ export const createWorkloadRolePolicies = (bucket: s3.IBucket) => ({
 
     listBucketPolicy: new iam.PolicyStatement({
         actions: ["s3:ListBucket"],
-        resources: [`${bucket.bucketArn}`]
+        resources: [bucket.bucketArn]
     }),
 
 });

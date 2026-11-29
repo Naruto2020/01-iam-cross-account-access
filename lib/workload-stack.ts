@@ -5,6 +5,7 @@ import * as iam from 'aws-cdk-lib/aws-iam';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import { createWorkloadRolePolicies } from './policies/workload-role-policy';
 import { createSecurityAuditPolicies } from './policies/security-audit-policy';
+import { AWS_ACCOUNTS, AWS_REGION } from './config/accounts';
 
 // import * as sqs from 'aws-cdk-lib/aws-sqs';
 
@@ -30,9 +31,9 @@ export class WorkloadStack extends cdk.Stack {
         workloadRole.addToPolicy(workloadPolicies.listBucketPolicy);
 
         const securityAuditRole = new iam.Role(this, 'SecurityAuditRole' , {
+            roleName: 'SecurityAuditRole',
             assumedBy: new iam.ArnPrincipal(
-                //'arn:aws:iam::631749621147:role/aws-reserved/sso.amazonaws.com/eu-west-1/AWSReservedSSO_SecurityAuditAccess_675f4c3c8249bb98',
-                'arn:aws:iam::631749621147:role/aws-reserved/sso.amazonaws.com/eu-west-1/AWSReservedSSO_SecurityAuditAccess1_e3eb392ce853a23b'
+                `arn:aws:iam::${AWS_ACCOUNTS.SECURITY}:role/aws-reserved/sso.amazonaws.com/${AWS_REGION}/AWSReservedSSO_SecurityAuditAccess1_e3eb392ce853a23b`
             ),
         });
 
@@ -50,7 +51,9 @@ export class WorkloadStack extends cdk.Stack {
         securityAuditRole.addToPolicy(securityAuditRolePolicies.ec2DescribeSubnetsPolicy);
         securityAuditRole.addToPolicy(securityAuditRolePolicies.ec2DescribeRouteTablesPolicy);
         securityAuditRole.addToPolicy(securityAuditRolePolicies.ec2DescribeNetworkAclsPolicy);
-        securityAuditRole.addToPolicy(securityAuditRolePolicies.ec2DescribeInternetGatewaysPolicy);    
+        securityAuditRole.addToPolicy(securityAuditRolePolicies.ec2DescribeInternetGatewaysPolicy);
+        securityAuditRole.addToPolicy(securityAuditRolePolicies.listAllBucketsPolicy);    
+        securityAuditRole.addToPolicy(securityAuditRolePolicies.ec2DescribeSecurityGroupRulesPolicy);
     }
 }
 
