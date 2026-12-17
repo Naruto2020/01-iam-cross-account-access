@@ -26,7 +26,7 @@ The project starts with a workload-side IAM baseline and progressively evolves t
                                   └────────────────►│
                                                     │
                                                     ▼
-                                                   S3
+                                          S3,iam,ec2,vpc,subnet
 ```
 
 ---

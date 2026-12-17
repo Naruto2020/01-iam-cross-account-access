@@ -26,14 +26,39 @@ export class IdentityCenterStack extends cdk.Stack {
 
     });
 
-    const securityAuditAccess1Assignment = new sso.CfnAssignment(this, 'SecurityAuditAccess1Assignment', {
+    new sso.CfnAssignment(this, 'SecurityAuditAccess1Assignment', {
       instanceArn: IDENTITY_CENTER.INSTANCE_ARN,
       permissionSetArn: securityAuditAccess1.attrPermissionSetArn,
-      principalId: IDENTITY_CENTER.principalId,
+      principalId: IDENTITY_CENTER.SECURITY_ADMIN_PRINCIPAL_ID,
       principalType: 'USER',
       targetId: AWS_ACCOUNTS.SECURITY ,
       targetType: 'AWS_ACCOUNT',
-    });  
+    });
+    
+    // New permission set: steve_k deployment access
+    const securityDeployment = new sso.CfnPermissionSet(
+      this,
+      'SecurityDeployment',
+
+      {
+        instanceArn: IDENTITY_CENTER.INSTANCE_ARN,
+        name: 'SecurityDeployment',
+        description: 'Allows steve_k to deploy and manage resources in the Security account',
+        managedPolicies: [
+            'arn:aws:iam::aws:policy/PowerUserAccess',
+            'arn:aws:iam::aws:policy/IAMFullAccess',
+        ],
+      }
+    );
+
+    new sso.CfnAssignment(this, 'SecurityDeploymentAssignment', {
+      instanceArn: IDENTITY_CENTER.INSTANCE_ARN,
+      permissionSetArn: securityDeployment.attrPermissionSetArn,
+      principalId: IDENTITY_CENTER.STEVE_K_PRINCIPAL_ID,
+      principalType: 'USER',
+      targetId: AWS_ACCOUNTS.SECURITY,
+      targetType: 'AWS_ACCOUNT',
+    });
   }
 }
 
