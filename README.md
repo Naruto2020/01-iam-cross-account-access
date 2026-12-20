@@ -183,10 +183,60 @@ The project documentation is organized chronologically by layer:
 
 ```text
 docs/
-├── implementation/
+├── architectures/
+├── implementations/
+├── screenshots-tests/
 ├── security-decisions/
-├── architecture/
 └── troubleshooting/
 ```
 
 Each stage of the project can introduce new documentation without rewriting the previous stages. This provides a traceable record of how the infrastructure and security architecture evolved over time.
+
+## V2 Roadmap – Planned Improvements
+
+The next version of this project will focus on improving automation, security detection capabilities, and infrastructure validation.
+
+The following enhancements are planned for V2.
+
+### CI/CD & Deployment Automation
+
+- GitHub Actions workflows for automated CDK validation and deployment.
+- GitHub-to-AWS authentication using OpenID Connect (OIDC).
+- Temporary AWS credentials through AWS STS.
+- No long-lived AWS access keys stored in GitHub Secrets.
+- Automated CDK synthesis and infrastructure validation.
+- Deployment workflows with controlled permissions.
+
+### Advanced Security Monitoring
+
+- CloudWatch Alarms for selected security metrics.
+- SNS notifications for security-related alerts.
+- CloudWatch Logs Insights queries for security investigations.
+- Additional security event detection and more granular monitoring rules.
+
+Planned detection scenarios include:
+
+- Failed or unexpected cross-account `AssumeRole` activity.
+- Access attempts from unexpected source IP addresses.
+- Access outside expected business hours.
+- Access involving unapproved AWS accounts.
+- IAM trust policy modifications.
+
+### Testing & Infrastructure Quality
+
+- TypeScript unit tests for CDK constructs and stacks.
+- Automated validation of IAM policies and security configurations.
+- Additional end-to-end tests for security event delivery.
+- Validation of detection rules and monitoring workflows.
+
+### V2 Objectives
+
+The main objectives are to:
+
+- Automate infrastructure validation and deployment.
+- Strengthen security monitoring and alerting capabilities.
+- Improve detection of suspicious IAM activity.
+- Increase infrastructure reliability through automated testing.
+- Maintain least-privilege principles across CI/CD and AWS resources.
+
+**Note:** These improvements are planned for V2 and are not part of the current V1 implementation.
